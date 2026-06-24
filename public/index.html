@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ລະບົບເອກະສານ ຂາເຂົ້າ-ຂາອອກ | ຫ້ອງວ່າການແຂວງ</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Noto Sans Lao', sans-serif;
+            background-color: #f0f2f5;
+            color: #333333;
+            height: 100vh; /* ບັງຄັບຄວາມສູງໃຫ້ພໍດີໜ້າຈໍ */
+            overflow: hidden; /* ຫ້າມບໍ່ໃຫ້ໜ້າເວັບຫຼັກ Scroll ລົງລຸ່ມ */
+            display: flex;
+            flex-direction: column;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ສ່ວນຫົວຂໍ້ (Header) */
+        .app-header {
+            background: linear-gradient(135deg, #004094 0%, #0066cc 100%);
+            color: #ffffff;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .app-header h1 {
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .app-header p {
+            font-size: 0.85rem;
+            opacity: 0.85;
+        }
+
+        /* Layout 2 ຝັ່ງ */
+        .main-layout {
+            display: flex;
+            flex: 1;
+            height: calc(100vh - 50px); /* ຫັກລົບຄວາມສູງຂອງ Header */
+            overflow: hidden;
+        }
+
+        /* ຝັ່ງຊ້າຍ: ຟອມປ້ອນຂໍ້ມູນ */
+        .left-panel {
+            width: 380px;
+            background: #ffffff;
+            padding: 20px;
+            border-right: 1px solid #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto; /* ໃຫ້ Scroll ໄດ້ສະເພາະຝັ່ງຟອມຖ້າຈໍນ້ອຍ */
+        }
+
+        /* ຝັ່ງຂວາ: ຕາຕະລາງສະແດງຜົນ */
+        .right-panel {
+            flex: 1;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            background-color: #f8fafc;
+            overflow: hidden;
+        }
+
+        .section-title {
+            color: #004094;
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            padding-bottom: 4px;
+            border-bottom: 2px solid #eef2f7;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 4px;
+            font-size: 0.85rem;
+            color: #4a5568;
+        }
+
+        input[type="text"], select, textarea {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-family: 'Noto Sans Lao', sans-serif;
+            font-size: 0.85rem;
+            color: #334155;
+        }
+
+        input[type="text"]:focus, select:focus, textarea:focus {
+            border-color: #0066cc;
+            outline: none;
+        }
+
+        input[type="file"] {
+            width: 100%;
+            padding: 6px;
+            background: #f8fafc;
+            border: 1px dashed #94a3b8;
+            border-radius: 6px;
+            font-family: 'Noto Sans Lao', sans-serif;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+
+        textarea {
+            resize: none;
+            height: 45px;
+            font-size: 0.8rem;
+        }
+
+        .btn-submit {
+            background-color: #0066cc;
+            color: #ffffff;
+            padding: 10px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 700;
+            font-family: 'Noto Sans Lao', sans-serif;
+            width: 100%;
+            margin-top: 5px;
+            transition: background 0.2s;
+        }
+
+        .btn-submit:hover { background-color: #004a99; }
+
+        /* ກ່ອງຄົ້ນຫາ (ຍ້າຍມາຂ້າງເທິງຕາຕະລາງ) */
+        .search-container {
+            background: #ffffff;
+            padding: 12px 15px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .search-container h2 {
+            font-size: 0.95rem;
+            color: #1e293b;
+            white-space: nowrap;
+        }
+
+        /* ຕາຕະລາງ ແລະ ສ່ວນ Scroll ແນວນອນ/ແນວດັ້ງ */
+        .table-responsive {
+            flex: 1;
+            overflow: auto; /* ສ້າງ Scroll ທັງແນວນອນ ແລະ ແນວດັ້ງ ອັດຕະໂນມັດສະເພາະຕາຕະລາງ */
+            background: #ffffff;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.85rem;
+            min-width: 1300px; /* ຮັກສາຄວາມກວ້າງຂອງ Column ຄຳຊີ້ນຳ */
+        }
+
+        th {
+            background-color: #f1f5f9;
+            color: #334155;
+            font-weight: 700;
+            padding: 10px 12px;
+            border-bottom: 2px solid #e2e8f0;
+            position: sticky;
+            top: 0; /* ລັອກຫົວຕາຕະລາງໃຫ້ຢູ່ກັບທີ່ເວລາ Scroll ລົງລຸ່ມ */
+            z-index: 10;
+        }
+
+        td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #e2e8f0;
+            color: #475569;
+            vertical-align: top;
+        }
+
+        tr:hover { background-color: #f8fafc; }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        .badge-incoming { background-color: #dcfce7; color: #15803d; }
+        .badge-outgoing { background-color: #fee2e2; color: #b91c1c; }
+        .pdf-link { color: #dc2626; text-decoration: none; font-weight: 700; }
+        .pdf-link:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+    <header class="app-header">
+        <h1>📦 ລະບົບບັນທືກເອກະສານ ຂາເຂົ້າ - ຂາອອກ</h1>
+        <p>ຫ້ອງວ່າການແຂວງ (ເລຂາຫົວໜ້າຫ້ອງວ່າການ)</p>
+    </header>
+
+    <div class="main-layout">
+        
+        <aside class="left-panel">
+            <form action="/api/documents" method="POST" enctype="multipart/form-data">
+                
+                <div class="section-title">ຂໍ້ມູນເອກະສານ</div>
+                
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>ປະເພດ</label>
+                        <select name="doc_type">
+                            <option value="incoming">📥 ຂາເຂົ້າ</option>
+                            <option value="outgoing">📤 ຂາອອກ</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>ເລກທີເອກະສານ</label>
+                        <input type="text" name="doc_number" required placeholder="123/ຫວກ">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>ຫົວຂໍ້ເອກະສານ</label>
+                    <input type="text" name="doc_title" required placeholder="ປ້ອນຫົວຂໍ້ເອກະສານ...">
+                </div>
+
+                <div class="form-group">
+                    <label>ອັບໂຫຼດໄຟລ໌ PDF</label>
+                    <input type="file" name="pdf_file" accept="application/pdf" required>
+                </div>
+
+                <div class="section-title" style="margin-top: 15px;">ທິດຊີ້ນຳຈາກຄະນະນຳແຂວງ</div>
+                
+                <div class="form-group">
+                    <label>ເລຂາພັກແຂວງ</label>
+                    <textarea name="direction_secretary_party" placeholder="ຄຳຊີ້ນຳ..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>ປະທານຄະນະກໍາມະການປົກຄອງແຂວງ</label>
+                    <textarea name="direction_governor" placeholder="ຄຳຊີ້ນຳ..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>ຫົວໜ້າຫ້ອງວ່າການແຂວງ</label>
+                    <textarea name="direction_head_office" placeholder="ຄຳຊີ້ນຳ..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>ຮອງຫົວໜ້າຫ້ອງວ່າการແຂວງ</label>
+                    <textarea name="direction_deputy_office" placeholder="ຄຳຊີ້ນຳ..."></textarea>
+                </div>
+
+                <button type="submit" class="btn-submit">💾 ບັນທຶກຂໍ້ມູນ</button>
+            </form>
+        </aside>
+
+        <main class="right-panel">
+            
+            <div class="search-container">
+                <h2>🔍 ຄົ້ນຫາທັນທີ:</h2>
+                <input type="text" id="searchInput" oninput="loadDocuments()" style="flex:1; padding:8px; border-radius:6px; border:1px solid #cbd5e1; font-size:0.9rem;" placeholder="ພິມ ເມກທີ ຫຼື ຫົວຂໍ້ ເພື່ອຄົ້ນຫາ...">
+            </div>
+
+            <div class="table-responsive">
+                <table id="docTable">
+                    <thead>
+                        <tr>
+                            <th style="width: 80px;">ປະເພດ</th>
+                            <th style="width: 120px;">ເລກທີ</th>
+                            <th style="width: 200px;">ຫົວຂໍ້ເອກະສານ</th>
+                            <th style="width: 100px;">ໄຟລ໌ PDF</th>
+                            <th>ທິດຊີ້ນຳ ເມຂາພັກແຂວງ</th>
+                            <th>ທິດຊີ້ນຳ ເຈົ້າແຂວງ</th>
+                            <th>ທິດຊີ້ນຳ ຫົວໜ້າຫ້ອງວ່າການ</th>
+                            <th>ທິດຊີ້ນຳ ຮອງຫົວໜ້າ</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+<script>
+    async function loadDocuments() {
+        const search = document.getElementById('searchInput').value;
+        try {
+            const response = await fetch(`/api/documents?search=${encodeURIComponent(search)}`);
+            const docs = await response.json();
+            
+            const tbody = document.querySelector('#docTable tbody');
+            tbody.innerHTML = '';
+            
+            if(docs.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: #94a3b8; padding: 20px;">❌ ບໍ່ພົບຂໍ້ມູນ</td></tr>`;
+                return;
+            }
+
+            docs.forEach(doc => {
+                const tr = document.createElement('tr');
+                const typeBadge = doc.doc_type === 'incoming' 
+                    ? '<span class="badge badge-incoming">ຂາເຂົ້າ</span>' 
+                    : '<span class="badge badge-outgoing">ຂາອອກ</span>';
+
+                tr.innerHTML = `
+                    <td>${typeBadge}</td>
+                    <td style="font-weight: 500; color: #0f172a;">${doc.doc_number}</td>
+                    <td style="font-weight: 500;">${doc.doc_title}</td>
+                    <td>${doc.pdf_path ? `<a href="${doc.pdf_path}" target="_blank" class="pdf-link">📄 ເບິ່ງ PDF</a>` : '-'}</td>
+                    <td>${doc.direction_secretary_party || '-'}</td>
+                    <td>${doc.direction_governor || '-'}</td>
+                    <td>${doc.direction_head_office || '-'}</td>
+                    <td>${doc.direction_deputy_office || '-'}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+    window.onload = loadDocuments;
+</script>
+
+</body>
+</html>
